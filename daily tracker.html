@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Daily Consumption Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f4f4f4;
+    }
+    h1 {
+      text-align: center;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    ul {
+      list-style-type: none;
+      padding-left: 0;
+    }
+    li {
+      margin: 5px 0;
+      padding: 8px;
+      background: #e3f2fd;
+      border-radius: 5px;
+    }
+    .total {
+      font-weight: bold;
+      margin-top: 10px;
+      color: green;
+    }
+    .allData {
+      margin-top: 30px;
+      background: #fff3cd;
+      padding: 15px;
+      border-radius: 10px;
+    }
+    .date-header {
+      font-weight: bold;
+      color: #d63384;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🗓️ Daily Consumption Tracker</h1>
+    
+    <label>Select Date:</label>
+    <input type="date" id="datePicker">
+
+    <label>Item Name:</label>
+    <input type="text" id="itemInput" placeholder="e.g., Milk">
+
+    <label>Amount (₹):</label>
+    <input type="number" id="amountInput" placeholder="e.g., 25">
+
+    <button onclick="addItem()">➕ Add Item</button>
+
+    <h3>Items for selected date:</h3>
+    <ul id="itemList"></ul>
+    <p class="total" id="totalDisplay"></p>
+
+    <div class="allData">
+      <h3>📅 All Saved Records:</h3>
+      <div id="allDataView"></div>
+    </div>
+  </div>
+
+  <script>
+    const datePicker = document.getElementById("datePicker");
+    const itemInput = document.getElementById("itemInput");
+    const amountInput = document.getElementById("amountInput");
+    const itemList = document.getElementById("itemList");
+    const totalDisplay = document.getElementById("totalDisplay");
+    const allDataView = document.getElementById("allDataView");
+
+    datePicker.addEventListener("change", loadItems);
+
+    function addItem() {
+      const date = datePicker.value;
+      const item = itemInput.value.trim();
+      const amount = parseFloat(amountInput.value.trim());
+
+      if (!date || !item || isNaN(amount)) {
+        alert("Please fill all fields correctly.");
+        return;
+      }
+
+      let data = JSON.parse(localStorage.getItem("dailyData") || "{}");
+      if (!data[date]) data[date] = [];
+      data[date].push({ item, amount });
+
+      localStorage.setItem("dailyData", JSON.stringify(data));
+
+      itemInput.value = "";
+      amountInput.value = "";
+
+      loadItems();
+      displayAllData();
+    }
+
+    function loadItems() {
+      const date = datePicker.value;
+      itemList.innerHTML = "";
+      totalDisplay.textContent = "";
+
+      if (!date) return;
+
+      const data = JSON.parse(localStorage.getItem("dailyData") || "{}");
+      const items = data[date] || [];
+
+      let total = 0;
+      items.forEach(entry => {
+        const li = document.createElement("li");
+        li.textContent = `${entry.item} - ₹${entry.amount}`;
+        itemList.appendChild(li);
+        total += entry.amount;
+      });
+
+      if (items.length > 0) {
+        totalDisplay.textContent = `💰 Total: ₹${total.toFixed(2)}`;
+      } else {
+        itemList.innerHTML = "<li>No items for this date.</li>";
+      }
+    }
+
+    function displayAllData() {
+      const data = JSON.parse(localStorage.getItem("dailyData") || "{}");
+      allDataView.innerHTML = "";
+
+      for (let date in data) {
+        const header = document.createElement("div");
+        header.className = "date-header";
+        header.textContent = `📅 ${date}`;
+        allDataView.appendChild(header);
+
+        const ul = document.createElement("ul");
+        let total = 0;
+
+        data[date].forEach(entry => {
+          const li = document.createElement("li");
+          li.textContent = `${entry.item} - ₹${entry.amount}`;
+          ul.appendChild(li);
+          total += entry.amount;
+        });
+
+        const totalP = document.createElement("p");
+        totalP.className = "total";
+        totalP.textContent = `Total: ₹${total.toFixed(2)}`;
+        allDataView.appendChild(ul);
+        allDataView.appendChild(totalP);
+      }
+    }
+
+    // On load, show existing data
+    displayAllData();
+  </script>
+</body>
+</html>
+
+
+
+
+
